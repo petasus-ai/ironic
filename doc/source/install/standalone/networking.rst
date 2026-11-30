@@ -292,8 +292,20 @@ Each switch is defined in its own section with a name of your choice:
    # Optional: Save configuration after changes (default: false)
    persist = false
 
+   # Optional: Let the switch driver create VLANs, and set their names, when
+   # it restores the idle VLAN of a port (default: false). The networking
+   # service only moves ports between VLANs, so all VLANs it uses must
+   # already exist on the switch.
+   manage_vlans = false
+
    # Optional: Filter which VLAN instance are allowed on the switch
    allowed_vlans = 100,200-210
+
+Options starting with ``ngs_`` are passed unchanged to the
+``generic-switch`` driver as networking-generic-switch device options, for
+example ``ngs_ssh_connect_timeout = 30``. They take precedence over the
+values derived from the generic options above, for example
+``ngs_save_configuration`` over ``persist``.
 
 Example with multiple switches:
 

@@ -1,0 +1,18 @@
+---
+features:
+  - |
+    The switch configuration file of the networking service accepts a new
+    ``manage_vlans`` option for ``generic-switch`` switches, and passes any
+    option starting with ``ngs_`` unchanged to networking-generic-switch.
+    This makes networking-generic-switch device options, such as the VLAN
+    name format or SSH timeouts, available to the networking service.
+upgrade:
+  - |
+    Unless ``manage_vlans`` is set to ``true`` for a switch, the networking
+    service now sets ``ngs_manage_vlans`` to ``False`` for
+    ``generic-switch`` switches. With a networking-generic-switch release
+    that honours this option when restoring a default VLAN, restoring the
+    idle VLAN of a port no longer creates that VLAN or renames it to its
+    VLAN ID. All VLANs used by the networking service must exist on the
+    switches; the service never created them when configuring a port for a
+    network.

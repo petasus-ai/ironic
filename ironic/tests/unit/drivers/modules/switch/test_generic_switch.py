@@ -705,7 +705,8 @@ class GenericSwitchTranslatorTestCase(base.TestCase):
             'secret': 'enable_pass',
             'port': '22',
             'ngs_mac_address': '00:11:22:33:44:55',
-            'ngs_save_configuration': False
+            'ngs_save_configuration': False,
+            'ngs_manage_vlans': False
         }
         self.assertEqual(expected, result)
 
@@ -721,7 +722,8 @@ class GenericSwitchTranslatorTestCase(base.TestCase):
         expected = {
             'device_type': 'netmiko_ovs_linux',
             'ip': '192.168.1.1',
-            'ngs_save_configuration': False
+            'ngs_save_configuration': False,
+            'ngs_manage_vlans': False
         }
         self.assertEqual(expected, result)
 
@@ -739,7 +741,8 @@ class GenericSwitchTranslatorTestCase(base.TestCase):
             'device_type': 'netmiko_cisco_nxos',
             'ip': '192.168.1.1',
             'username': 'admin',
-            'ngs_save_configuration': False
+            'ngs_save_configuration': False,
+            'ngs_manage_vlans': False
         }
         self.assertEqual(expected, result)
 
@@ -776,6 +779,7 @@ class GenericSwitchTranslatorTestCase(base.TestCase):
                 'username': 'test_user',
                 'password': 'test_pass',
                 'ngs_save_configuration': False,
+                'ngs_manage_vlans': False,
             }
         }
         self.assertEqual(expected, result)
@@ -802,14 +806,77 @@ class GenericSwitchTranslatorTestCase(base.TestCase):
                 'ip': '192.168.1.1',
                 'username': 'admin',
                 'ngs_save_configuration': False,
+                'ngs_manage_vlans': False,
             },
             'genericswitch:switch2': {
                 'device_type': 'netmiko_ovs_linux',
                 'ip': '192.168.1.2',
                 'ngs_save_configuration': False,
+                'ngs_manage_vlans': False,
             }
         }
         self.assertEqual(expected, result)
+
+    def test__translate_switch_config_persist(self):
+        """Test that persist enables saving the switch configuration."""
+        config = {
+            'address': '192.168.1.1',
+            'device_type': 'netmiko_arista_eos',
+            'persist': 'true',
+        }
+
+        result = self.translator._translate_switch_config(config)
+
+        self.assertEqual('true', result['ngs_save_configuration'])
+
+    def test__translate_switch_config_manage_vlans(self):
+        """Test that manage_vlans is passed to the driver."""
+        config = {
+            'address': '192.168.1.1',
+            'device_type': 'netmiko_arista_eos',
+            'manage_vlans': 'true',
+        }
+
+        result = self.translator._translate_switch_config(config)
+
+        self.assertEqual('true', result['ngs_manage_vlans'])
+
+    def test__translate_switch_config_passes_driver_options(self):
+        """Test that ngs_* options are passed through unchanged."""
+        config = {
+            'address': '192.168.1.1',
+            'device_type': 'netmiko_arista_eos',
+            'ngs_network_name_format': 'ironic-{segmentation_id}',
+            'ngs_ssh_connect_timeout': '30',
+            'not_an_option': 'ignored',
+        }
+
+        result = self.translator._translate_switch_config(config)
+
+        expected = {
+            'device_type': 'netmiko_arista_eos',
+            'ip': '192.168.1.1',
+            'ngs_save_configuration': False,
+            'ngs_manage_vlans': False,
+            'ngs_network_name_format': 'ironic-{segmentation_id}',
+            'ngs_ssh_connect_timeout': '30',
+        }
+        self.assertEqual(expected, result)
+
+    def test__translate_switch_config_driver_options_take_precedence(self):
+        """Test that ngs_* options override derived values."""
+        config = {
+            'address': '192.168.1.1',
+            'device_type': 'netmiko_arista_eos',
+            'persist': 'false',
+            'ngs_save_configuration': 'true',
+            'ngs_manage_vlans': 'true',
+        }
+
+        result = self.translator._translate_switch_config(config)
+
+        self.assertEqual('true', result['ngs_save_configuration'])
+        self.assertEqual('true', result['ngs_manage_vlans'])
 
     def test__translate_allowed_vlans_string_single(self):
         """Test _translate_allowed_vlans with single VLAN string."""
@@ -902,7 +969,8 @@ class GenericSwitchTranslatorTestCase(base.TestCase):
             'device_type': 'netmiko_ovs_linux',
             'ip': '192.168.1.1',
             'ngs_allowed_vlans': '100,102,103,104,106',
-            'ngs_save_configuration': False
+            'ngs_save_configuration': False,
+            'ngs_manage_vlans': False
         }
         self.assertEqual(expected, result)
 
@@ -920,6 +988,7 @@ class GenericSwitchTranslatorTestCase(base.TestCase):
             'device_type': 'netmiko_ovs_linux',
             'ip': '192.168.1.1',
             'ngs_allowed_vlans': '100,102,103,104,106',
-            'ngs_save_configuration': False
+            'ngs_save_configuration': False,
+            'ngs_manage_vlans': False
         }
         self.assertEqual(expected, result)

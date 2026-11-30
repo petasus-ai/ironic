@@ -397,6 +397,7 @@ class GenericSwitchTranslator(BaseTranslator):
             "mac_address": "ngs_mac_address",
             "native_vlan": "ngs_port_native_vlan",
             "persist": "ngs_save_configuration",
+            "manage_vlans": "ngs_manage_vlans",
             "allowed_vlans": "ngs_allowed_vlans",
         }
 
@@ -417,5 +418,19 @@ class GenericSwitchTranslator(BaseTranslator):
             # If the user does not specify a value for persist, set it to False
             # by default since the driver itself will default to True
             driver_config["ngs_save_configuration"] = False
+
+        if "manage_vlans" not in config:
+            # The networking service only moves ports between VLANs that
+            # already exist on the switch. Unless asked to, do not let the
+            # driver create VLANs, or rename existing ones, when it restores
+            # the idle VLAN of a port. The driver itself defaults to True.
+            driver_config["ngs_manage_vlans"] = False
+
+        # Pass options specific to networking-generic-switch through
+        # unchanged. They take precedence over the values derived from the
+        # generic options above.
+        for key, value in config.items():
+            if key.startswith("ngs_"):
+                driver_config[key] = value
 
         return driver_config
